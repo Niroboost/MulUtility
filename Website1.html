@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All-in-One Utility</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+    --bg-color: #121212;
+    --text-color: #f0f0f0;
+    --card-color: #1e1e1e;
+    --accent-color: #4CAF50;
+}
+body.light {
+    --bg-color: #f0f4f8;
+    --text-color: #121212;
+    --card-color: #fff;
+    --accent-color: #4CAF50;
+}
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    transition: all 0.3s;
+}
+header {
+    padding: 20px;
+    text-align: center;
+    background: var(--card-color);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+header h1 { margin: 0; }
+.mode-toggle {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--accent-color);
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #fff;
+}
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+nav button {
+    background: var(--card-color);
+    color: var(--text-color);
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+nav button:hover, nav button.active {
+    background: var(--accent-color);
+    color: #fff;
+}
+section {
+    display: none;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 20px;
+    background: var(--card-color);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+}
+section.active { display: block; }
+input, select {
+    width: 100%;
+    padding: 8px 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    background: var(--bg-color);
+    color: var(--text-color);
+}
+button.calc-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    border: none;
+    background: var(--accent-color);
+    color: white;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.result {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 18px;
+    text-align: center;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>All-in-One Utility</h1>
+    <button class="mode-toggle" onclick="toggleMode()">🌙</button>
+</header>
+
+<nav>
+    <button class="tab-btn active" onclick="showSection('calculator')"><i class="fas fa-calculator"></i> Calculator</button>
+    <button class="tab-btn" onclick="showSection('area')"><i class="fas fa-ruler-combined"></i> Area Finder</button>
+    <button class="tab-btn" onclick="showSection('unit')"><i class="fas fa-exchange-alt"></i> Unit Converter</button>
+</nav>
+
+<!-- Calculator Section -->
+<section id="calculator" class="active">
+    <h2><i class="fas fa-calculator"></i> Calculator</h2>
+    <input type="text" id="calcInput" placeholder="Type expression (e.g., 2+3*4)">
+    <div class="result" id="calcResult"></div>
+</section>
+
+<!-- Area Finder Section -->
+<section id="area">
+    <h2><i class="fas fa-ruler-combined"></i> Area Finder Machine</h2>
+    <label>Dimension:</label>
+    <select id="dimension">
+        <option value="2D">2D</option>
+        <option value="3D">3D</option>
+    </select>
+
+    <div id="tsa-csa-container" class="hidden">
+        <label>CSA / TSA:</label>
+        <select id="tsa-csa">
+            <option value="CSA">CSA</option>
+            <option value="TSA">TSA</option>
+        </select>
+    </div>
+
+    <label>Shape:</label>
+    <select id="shape"></select>
+
+    <div id="inputs"></div>
+    <div class="result" id="areaResult"></div>
+</section>
+
+<!-- Unit Converter Section -->
+<section id="unit">
+    <h2><i class="fas fa-exchange-alt"></i> Unit Converter</h2>
+    <label>Type:</label>
+    <select id="unitType">
+        <option value="length">Length (m, km, ft, mi)</option>
+        <option value="weight">Weight (kg, g, lb, oz)</option>
+        <option value="temperature">Temperature (C, F, K)</option>
+    </select>
+    <input type="number" id="unitInput" placeholder="Enter value">
+    <label>From:</label>
+    <input type="text" id="unitFrom" placeholder="Unit (e.g., m, kg, C)">
+    <label>To:</label>
+    <input type="text" id="unitTo" placeholder="Unit (e.g., km, lb, F)">
+    <div class="result" id="unitResult"></div>
+</section>
+
+<script>
+// Dark/Light Mode
+function toggleMode() {
+    document.body.classList.toggle('light');
+    document.querySelector('.mode-toggle').textContent = document.body.classList.contains('light') ? '🌙' : '☀️';
+}
+
+// Tab Navigation
+function showSection(id) {
+    document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.tab-btn[onclick="showSection('${id}')"]`).classList.add('active');
+}
+
+// Calculator Real-Time
+document.getElementById('calcInput').addEventListener('input', () => {
+    const expr = document.getElementById('calcInput').value;
+    try { document.getElementById('calcResult').innerText = eval(expr); } 
+    catch { document.getElementById('calcResult').innerText = "Invalid"; }
+});
+
+// Area Finder Logic
+const dimensionSelect = document.getElementById("dimension");
+const shapeSelect = document.getElementById("shape");
+const inputsDiv = document.getElementById("inputs");
+const tsaCsaContainer = document.getElementById("tsa-csa-container");
+
+const shapes2D = ['Rectangle', 'Square', 'Circle'];
+const shapes3D = ['Cube', 'Cuboid', 'Cylinder'];
+
+const inputsMap = {
+    Rectangle: ['Length','Breadth'],
+    Square: ['Side'],
+    Circle: ['Radius'],
+    Cube: ['Edge'],
+    Cuboid: ['Length','Breadth','Height'],
+    Cylinder: ['Radius','Height']
+};
+
+function updateShapeOptions() {
+    const dim = dimensionSelect.value;
+    shapeSelect.innerHTML = '';
+    if(dim==='2D'){
+        tsaCsaContainer.classList.add('hidden');
+        shapes2D.forEach(s => shapeSelect.innerHTML += `<option value="${s}">${s}</option>`);
+    } else {
+        tsaCsaContainer.classList.remove('hidden');
+        shapes3D.forEach(s => shapeSelect.innerHTML += `<option value="${s}">${s}</option>`);
+    }
+    updateInputs();
+}
+
+function updateInputs() {
+    const shape = shapeSelect.value;
+    inputsDiv.innerHTML = '';
+    if(inputsMap[shape]) {
+        inputsMap[shape].forEach(f => {
+            inputsDiv.innerHTML += `<input type="number" id="${f}" placeholder="${f}">`;
+        });
+    }
+}
+
+function calculateArea() {
+    const shape = shapeSelect.value;
+    const dim = dimensionSelect.value;
+    const tsaCsa = document.getElementById('tsa-csa').value;
+    let result = 0;
+    const getVal = id => parseFloat(document.getElementById(id).value);
+
+    if(dim==='2D'){
+        if(shape==='Rectangle') result = getVal('Length')*getVal('Breadth');
+        if(shape==='Square') result = getVal('Side')**2;
+        if(shape==='Circle') result = Math.PI*getVal('Radius')**2;
+    } else {
+        if(tsaCsa==='CSA'){
+            if(shape==='Cube') result = 4*getVal('Edge')**2;
+            if(shape==='Cuboid') result = 2*getVal('Height')*(getVal('Length')+getVal('Breadth'));
+            if(shape==='Cylinder') result = 2*Math.PI*getVal('Radius')*getVal('Height');
+        } else {
+            if(shape==='Cube') result = 6*getVal('Edge')**2;
+            if(shape==='Cuboid') result = 2*(getVal('Length')*getVal('Breadth') + getVal('Breadth')*getVal('Height') + getVal('Height')*getVal('Length'));
+            if(shape==='Cylinder') result = 2*Math.PI*getVal('Radius')*(getVal('Radius')+getVal('Height'));
+        }
+    }
+    document.getElementById('areaResult').innerText = result.toFixed(2);
+}
+
+// Real-time area calculation
+inputsDiv.addEventListener('input', calculateArea);
+dimensionSelect.addEventListener('change', updateShapeOptions);
+shapeSelect.addEventListener('change', updateInputs);
+document.getElementById('tsa-csa').addEventListener('change', calculateArea);
+updateShapeOptions();
+
+// Unit Converter
+function convertUnit() {
+    const type = document.getElementById('unitType').value;
+    const val = parseFloat(document.getElementById('unitInput').value);
+    const from = document.getElementById('unitFrom').value.trim();
+    const to = document.getElementById('unitTo').value.trim();
+    let result = null;
+    const lengthConv = {m:1, km:1000, ft:0.3048, mi:1609.34};
+    const weightConv = {kg:1, g:0.001, lb:0.453592, oz:0.0283495};
+
+    if(type==='length') result = val*lengthConv[from]/lengthConv[to];
+    else if(type==='weight') result = val*weightConv[from]/weightConv[to];
+    else if(type==='temperature'){
+        if(from==='C' && to==='F') result=val*9/5+32;
+        else if(from==='F' && to==='C') result=(val-32)*5/9;
+        else if(from==='C' && to==='K') result=val+273.15;
+        else if(from==='K' && to==='C') result=val-273.15;
+        else if(from==='F' && to==='K') result=(val-32)*5/9+273.15;
+        else if(from==='K' && to==='F') result=(val-273.15)*9/5+32;
+    }
+    document.getElementById('unitResult').innerText = result!==null ? result.toFixed(2) : 'Invalid';
+}
+document.getElementById('unitInput').addEventListener('input', convertUnit);
+document.getElementById('unitFrom').addEventListener('input', convertUnit);
+document.getElementById('unitTo').addEventListener('input', convertUnit);
+document.getElementById('unitType').addEventListener('change', convertUnit);
+
+</script>
+</body>
+</html>
